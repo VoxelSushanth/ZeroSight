@@ -1,0 +1,87 @@
+[package]
+name = "ingestion_engine"
+version = "0.1.0"
+edition = "2021"
+authors = ["Zero-Copy Visual Memory Engine Team"]
+description = "High-performance video ingestion engine with zero-copy GPU memory mapping"
+license = "MIT"
+repository = "https://github.com/your-org/zero_copy_visual_memory"
+
+# =============================================================================
+# Build Configuration
+# =============================================================================
+
+[build-dependencies]
+# Compile C++ bindings and link CUDA library
+bindgen = "0.69"
+cc = { version = "1.0", features = ["parallel"] }
+cmake = "0.1"
+# Protobuf/gRPC code generation
+tonic-build = "0.11"
+
+[dependencies]
+# Async runtime
+tokio = { version = "1.35", features = ["full", "rt-multi-thread", "sync", "time"] }
+
+# V4L2 camera capture
+v4l = "0.14"
+libc = "0.2"
+
+# FFI bindings to C++ CUDA kernels
+libloading = "0.8"
+
+# Logging and tracing
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+
+# Error handling
+thiserror = "1.0"
+anyhow = "1.0"
+
+# Serialization (for gRPC/proto integration)
+prost = "0.12"
+tonic = "0.11"
+bytes = "1.5"
+async-stream = "0.3"
+tokio-stream = "0.1"
+
+# Shared memory and zero-copy utilities
+memmap2 = "0.9"
+
+# High-precision timing
+instant = "0.1"
+
+# NUMA and CPU pinning (for real-time performance)
+num_cpus = "1.16"
+
+# =============================================================================
+# Profile Configuration
+# =============================================================================
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[profile.dev]
+opt-level = 0
+debug = true
+
+[profile.bench]
+opt-level = 3
+lto = "fat"
+
+# =============================================================================
+# Feature Flags
+# =============================================================================
+
+[features]
+default = ["cuda", "v4l2"]
+cuda = []
+v4l2 = []
+# Enable DMABUF support (requires kernel >= 4.15)
+dmabuf = []
+# Enable real-time priority scheduling
+realtime = []
